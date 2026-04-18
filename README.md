@@ -39,6 +39,38 @@ python run_ablations.py --config config.yaml --output-dir ablation_runs
 python evaluate.py --config config.yaml --checkpoint checkpoints/seed_13/best.pt --split test
 ```
 
+## Run on Google Colab
+
+Install dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Prepare the environment and mount Drive:
+
+```bash
+python colab_setup.py setup
+```
+
+Run a one-seed experiment:
+
+```bash
+python colab_setup.py one-seed --skip-install
+```
+
+Run the ablation suite:
+
+```bash
+python colab_setup.py ablation --skip-install
+```
+
+Evaluate a saved checkpoint:
+
+```bash
+python colab_setup.py evaluate --checkpoint /content/drive/MyDrive/goemotions_runs/one_seed_run/seed_13/best.pt --skip-install
+```
+
 ## Notes
 
 - The paper-aligned dataset setup is the Hugging Face `go_emotions` `simplified` configuration. The `raw` config is per-rater annotation data and is not directly comparable.
