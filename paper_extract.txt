@@ -1,0 +1,134 @@
+Methodology
+1. Overview
+The proposed model enhances  fine-grained multi-label emotion classification by introducing a  Label-
+Aware Attention (LAA) mechanism combined with Class-Balanced (CB) loss. The architecture builds on a
+pretrained BERT-base (cased) encoder and consists of three main components:
+Contextual Encoding (BERT)
+Label-Aware Attention Mechanism
+Multi-Label Classification Head with Class-Balanced Loss
+2. Contextual Encoding
+Given an input sentence, the text is tokenized and passed through a pretrained BERT-base (cased) model.
+Let the tokenized sequence have length L.
+The BERT encoder produces:
+Token-level contextual embeddings:
+$$ H = [h_1, h_2, \dots, h_L] \in \mathbb{R}^{L \times d} $$
+Sentence-level embedding corresponding to the [CLS] token:
+$$ h_{CLS} \in \mathbb{R}^{d} $$
+These embeddings form the base representations for the attention and classification stages.
+3. Label Representation Initialization
+For each emotion label
+$$ i \in {1, 2, \dots, C} $$
+a trainable label embedding vector is maintained:
+1. 
+2. 
+3. 
+• 
+• 
+1
+$$ v^{(i)} \in \mathbb{R}^{d_0} $$
+Each label embedding is initialized using the BERT word embedding of the corresponding emotion
+term.
+The embeddings are fine-tuned during training.
+Each emotion label therefore maintains its own semantic representation, which will guide attention over
+token embeddings.
+4. Label-Aware Attention Mechanism
+The  core  idea  of  the  model  is  to  allow  each  emotion  label  to  attend  independently  over  the  token
+representations.
+4.1 Attention Score Computation
+For each label i and token j, a bilinear attention score is computed:
+$$ \alpha_j^{(i)} = \text{softmax} \left( v^{(i)T} W_{attn} h_j \right) $$
+where:
+$v^{(i)}$ = label embedding 
+$h_j$ = contextual embedding of token j
+$W_{attn}$ = trainable weight matrix 
+The  softmax  is  computed  across  all  tokens  for  each  label,  producing  a  label-specific  attention
+distribution.
+4.2 Label-Specific Representation Aggregation
+Using the attention weights, a label-aware sentence representation is computed:
+$$ \tilde{h}^{(i)} = \sum_{j=1}^{L} \alpha_j^{(i)} h_j $$
+This produces a distinct representation for each emotion label, capturing the parts of the sentence most
+relevant to that emotion.
+5. Classification Head
+For each label i, the model concatenates:
+The label-specific representation $\tilde{h}^{(i)}$
+• 
+• 
+• 
+• 
+• 
+• 
+2
+The global sentence embedding $h_{CLS}$
+$$ z^{(i)} = [\tilde{h}^{(i)} \; || \; h_{CLS}] $$
+This combined representation is passed through a shared feedforward neural network (single linear layer
+with bias), followed by a sigmoid activation:
+$$ \hat{y}^{(i)} = \sigma \big( \text{FFN}(z^{(i)}) \big) $$
+The sigmoid output represents the probability that emotion label i is present in the input text.
+The classification head parameters are  shared across labels, preventing the model size from growing
+linearly with the number of labels.
+6. Loss Function: Class-Balanced Loss
+To address class imbalance in the GoEmotions dataset, the model replaces standard binary cross-entropy
+with Class-Balanced (CB) loss.
+6.1 Effective Number of Samples
+For each class c, the effective number of samples is defined as:
+$$ E_c = \frac{1 - \beta^{n_c}}{1 - \beta} $$
+where:
+$n_c$ = number of samples in class c
+$\beta \in (0.9, 1)$ = smoothing hyperparameter 
+6.2 Class-Balanced Loss
+The loss for each class is reweighted as:
+$$ L_{CB} = \frac{1}{E_c} L(p, y) $$
+where $L(p, y)$ denotes the standard binary cross-entropy loss.
+This formulation assigns higher weights to rare classes and reduces bias toward frequent classes.
+In experiments, $\beta = 0.95$.
+• 
+• 
+• 
+3
+7. Training Configuration
+Pretrained model: BERT-base (cased) 
+Batch size: 16 
+Learning rate: $5 \times 10^{-5}$ 
+Learning rate scheduler: Slanted triangular scheduler 
+Number of epochs: 4 
+Frozen layers: None 
+Experimental protocol: 10 runs with different random seeds; results averaged 
+8. Evaluation Protocol
+The task is multi-label emotion classification.
+Evaluation metric:
+Macro F1 score
+Prediction rules:
+For single-label instances: Top-1 predicted label must match the ground truth.
+For multi-label instances: All true labels must appear within the Top-3 predicted labels.
+This protocol ensures fair evaluation given the predominantly single-label distribution in the dataset.
+9. Summary of Pipeline
+Input sentence → Tokenization 
+BERT → Token embeddings + $h_{CLS}$ 
+For each label:
+Compute label-to-token attention
+Aggregate label-specific representation
+Concatenate label representation with $h_{CLS}$
+Shared feedforward layer + sigmoid
+Compute class-balanced loss
+Backpropagation and optimization
+End of Methodology Section
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+• 
+1. 
+2. 
+3. 
+4. 
+5. 
+6. 
+7. 
+8. 
+9. 
+4

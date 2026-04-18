@@ -1,0 +1,10 @@
+__pycache__/
+checkpoints/
+checkpoints_notebook/
+runs/
+ablation_runs/
+smoke_runs/
+*.pt
+*.pth
+*.log
+.env

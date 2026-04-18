@@ -1,0 +1,48 @@
+# Paper-aligned GoEmotions setup: use the standard aggregated train/validation/test split.
+# The Hugging Face "raw" config is per-rater annotation data and is not directly comparable.
+model_name: bert-base-cased
+dataset_name: go_emotions
+dataset_config_name: simplified
+experiment_name: proposed
+model_variant: label_aware
+use_class_balanced_loss: true
+max_length: 128
+batch_size: 16
+max_train_samples:
+max_validation_samples:
+max_test_samples:
+learning_rate: 5.0e-5
+weight_decay: 0.01
+epochs: 4
+# The methodology PDF specifies a slanted triangular scheduler.
+scheduler_name: slanted_triangular
+warmup_ratio: 0.1
+slanted_triangular_cut_frac: 0.1
+slanted_triangular_ratio: 32
+beta: 0.95
+# Fallback threshold; final evaluation thresholds are tuned per label on validation.
+threshold: 0.5
+tune_thresholds_on_validation: true
+# Number of best/worst labels to save in reports.
+label_report_k: 10
+top_ks:
+  - 1
+  - 3
+seeds:
+  - 13
+  - 21
+  - 42
+ablation_seeds:
+  - 13
+  - 21
+  - 42
+  - 87
+  - 100
+  - 123
+  - 256
+  - 2024
+  - 3407
+  - 31415
+num_workers: 0
+log_every: 50
+output_dir: checkpoints
